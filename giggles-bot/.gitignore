@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.tmp
+data/
+media/*
+!media/.gitkeep
+temp_browser_profile/
+debug_dump.html
+*.xapk

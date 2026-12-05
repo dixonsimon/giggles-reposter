@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giggles Reposter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2256%200%20316%20300%22%3E%3Cpath%20d%3D%22M276%2070%20L330%20100%22%20stroke%3D%22%23FBBC04%22%20stroke-width%3D%2238%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M272%2060%20L332%2024%22%20stroke%3D%22%234285F4%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%2300A04F%22/%3E%3Cpath%20d%3D%22M76%20156%20Q76%20144%2088%20144%20H340%20Q352%20144%20352%20156%20A138%20138%200%200%201%2076%20156%20Z%22%20fill%3D%22%23EA4335%22/%3E%3C/svg%3E">
+  <script>
+    // Apply the saved theme before first paint so there's no flash
+    (function () {
+      const t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #EEF1EF;
+      --paper: #FFFFFF;
+      --ink: #17161C;
+      --muted: #676C73;
+      --line: #DDE1DE;
+      --sun: #FBBC04;
+      --sun-deep: #E0A800;
+      --go: #1F7A4D;
+      --stop: #B42318;
+      --warn: #92400E;
+      --on-ink: #FFFFFF;
+      --ink-hover: #2E2C36;
+      --line-strong: #B8BEBA;
+      --caption: #3D4046;
+      --notice: #FFF6DA;
+      --slot: #D3D8D4;
+      --switch-off: #C5CBC7;
+      --knob: #FFFFFF;
+      --dot-off: #B9BEC2;
+      --backdrop: rgba(23, 22, 28, 0.45);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 8px;
+      color-scheme: light;
+      font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    :root[data-theme="dark"] {
+      --page: #141519;
+      --paper: #1D1E23;
+      --ink: #ECEDEF;
+      --muted: #9A9FA7;
+      --line: #2D2F35;
+      --go: #5BC58A;
+      --stop: #F97066;
+      --warn: #F5B544;
+      --on-ink: #141519;
+      --ink-hover: #FFFFFF;
+      --line-strong: #4A4D55;
+      --caption: #C3C6CC;
+      --notice: #3A3220;
+      --slot: #34363D;
+      --switch-off: #3A3D44;
+      --knob: #ECEDEF;
+      --dot-off: #5A5E66;
+      --backdrop: rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+      --page: #141519;
+      --paper: #1D1E23;
+      --ink: #ECEDEF;
+      --muted: #9A9FA7;
+      --line: #2D2F35;
+      --go: #5BC58A;
+      --stop: #F97066;
+      --warn: #F5B544;
+      --on-ink: #141519;
+      --ink-hover: #FFFFFF;
+      --line-strong: #4A4D55;
+      --caption: #C3C6CC;
+      --notice: #3A3220;
+      --slot: #34363D;
+      --switch-off: #3A3D44;
+      --knob: #ECEDEF;
+      --dot-off: #5A5E66;
+      --backdrop: rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); min-height: 100vh; transition: background 0.25s; }
+    .main, .row, .sheet, .modal { transition: background 0.25s, border-color 0.25s; }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex; align-items: center; gap: 1.25rem;
+      max-width: 1180px; margin: 0 auto; padding: 1.1rem 1.5rem;
+    }
+    .wordmark { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; margin-right: auto; }
+    .wordmark span { margin-left: -0.2rem; }
+    .logo { width: 28px; height: 27px; flex: none; }
+    .logo:hover { animation: wink 0.5s var(--ease-out); }
+    @keyframes wink { 30% { transform: rotate(-8deg) scale(1.06); } 60% { transform: rotate(4deg); } }
+    .wordmark span { color: var(--muted); font-weight: 500; }
+    .navlink {
+      background: none; border: 0; padding: 0.35rem 0.1rem; cursor: pointer;
+      color: var(--muted); font-weight: 500;
+    }
+    .navlink:hover { color: var(--ink); }
+    .account { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+    .account .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--go); }
+    .account .dot.off { background: var(--dot-off); }
+
+    /* ---------- Layout ---------- */
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.5rem;
+      max-width: 1180px; margin: 0 auto; padding: 0 1.5rem 3rem;
+      grid-template-areas: "main side";
+      align-items: start;
+    }
+    .main { grid-area: main; background: var(--paper); border-radius: 14px; padding: 1.5rem; min-width: 0; }
+    .side { grid-area: side; display: flex; flex-direction: column; gap: 2rem; padding-top: 0.25rem; }
+    @media (max-width: 900px) {
+      /* Allowance first, then the queue, then automation and accounts */
+      .layout { display: flex; flex-direction: column; }
+      .side { display: contents; }
+      .side > .allowance { order: 1; }
+      .main { order: 2; }
+      .side > section:not(.allowance) { order: 3; }
+      .topbar { flex-wrap: wrap; }
+    }
+
+    /* ---------- Buttons & inputs ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border-radius: var(--radius); border: 1px solid var(--line); background: var(--paper);
+      padding: 0.5rem 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--line-strong); }
+    .btn:active:not(:disabled), .icon-btn:active { transform: scale(0.96); }
+    .btn, .icon-btn { transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s; }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+    .btn-ink:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
+    .btn-danger { background: var(--stop); border-color: var(--stop); color: #fff; }
+    .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.875rem; }
+    .btn-text { border: 0; background: none; padding: 0.25rem 0.35rem; color: var(--muted); font-weight: 500; }
+    .btn-text:hover { color: var(--ink); }
+    .icon-btn {
+      display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius);
+      border: 0; background: none; color: var(--muted); cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--page); color: var(--ink); }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.1rem; }
+    .field label, .label { font-weight: 600; font-size: 0.9rem; }
+    .hint { color: var(--muted); font-size: 0.83rem; }
+    input[type=text], input[type=number], input[type=password], select, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--paper); padding: 0.55rem 0.7rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 55%, transparent); }
+    textarea { resize: vertical; min-height: 4.5rem; }
+    code { background: var(--page); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.85em; }
+
+    /* ---------- Notice ---------- */
+    .notice {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      background: var(--notice); border-radius: var(--radius); padding: 0.75rem 1rem; margin-bottom: 1.25rem;
+    }
+
+    /* ---------- Composer ---------- */
+    .composer { margin-bottom: 1.75rem; }
+    .composer-row { display: flex; gap: 0.5rem; }
+    .composer-row input { font-size: 1rem; padding: 0.7rem 0.85rem; }
+    .composer-row .btn { padding-inline: 1.3rem; }
+    .composer-extra { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+    /* ---------- Queue ---------- */
+    .queue-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .queue-head h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+    .filters { display: flex; gap: 0.15rem; margin-right: auto; }
+    .filter {
+      border: 0; background: none; border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer;
+      color: var(--muted); font-weight: 500; font-size: 0.9rem;
+    }
+    .filter { transition: background 0.2s, color 0.2s; }
+    .filter[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+    .filter .n { opacity: 0.7; margin-left: 0.2rem; }
+
+    .queue { list-style: none; margin: 0; padding: 0; }
+    .row {
+      display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0.9rem; align-items: center;
+      padding: 0.85rem 0; border-top: 1px solid var(--line);
+    }
+    .thumb {
+      width: 48px; height: 72px; border-radius: 6px; border: 0; padding: 0; overflow: hidden;
+      background: var(--page); position: relative; cursor: pointer; display: grid; place-items: center; color: var(--muted);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb .play {
+      position: absolute; inset: auto 4px 4px auto; width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(23, 22, 28, 0.75); display: grid; place-items: center;
+    }
+    .thumb .play svg { width: 8px; height: 8px; fill: #fff; margin-left: 1px; }
+    .thumb:disabled { cursor: default; }
+    .row-main { min-width: 0; }
+    .row-top { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+    .row-top strong { font-weight: 600; }
+    .row-meta { color: var(--muted); font-size: 0.83rem; }
+    .caption {
+      color: var(--caption); font-size: 0.9rem; margin-top: 0.15rem;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .row-error { color: var(--stop); font-size: 0.83rem; margin-top: 0.2rem; }
+    .row-side { display: grid; grid-template-columns: 3.6rem 6rem 32px 32px; align-items: center; gap: 0.25rem; }
+    .row-side > .btn, .row-side > .btn-text { justify-self: end; }
+    .status { font-size: 0.83rem; font-weight: 600; }
+    .status-detected { color: var(--muted); }
+    .status-downloaded { color: var(--ink); }
+    .status-reposted { color: var(--go); }
+    .status-failed { color: var(--stop); }
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); border-top: 1px solid var(--line); }
+    .empty p:first-child { color: var(--ink); font-weight: 600; margin-bottom: 0.35rem; }
+    .empty .btn { margin-top: 1rem; }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 48px minmax(0, 1fr); }
+      .row-side { grid-column: 2; grid-template-columns: auto auto 32px 32px; justify-content: start; }
+    }
+
+    /* ---------- Side column ---------- */
+    .side h2 { font-size: 1rem; font-weight: 700; }
+    .side-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+
+    .allowance-figure { display: flex; align-items: baseline; gap: 0.6rem; }
+    .allowance-figure .big { font-size: 4.5rem; font-weight: 700; line-height: 0.9; letter-spacing: -0.05em; }
+    .allowance-figure .of { font-size: 1rem; font-weight: 600; line-height: 1.25; }
+    .allowance-figure .of .window { display: block; color: var(--muted); font-weight: 500; }
+    .slots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 1rem 0 0.6rem; }
+    .slot { height: 14px; border-radius: 999px; background: var(--slot); transition: background 0.4s; }
+    .slot.free { background: var(--sun); }
+    .allowance-note { color: var(--muted); font-size: 0.85rem; }
+
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; }
+    .switch-row .hint { display: block; }
+    .switch {
+      flex: none; width: 40px; height: 24px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+      background: var(--switch-off); position: relative; transition: background 0.2s;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--knob); transition: transform 0.25s var(--ease-out), background 0.2s;
+    }
+    .switch[aria-checked=true] { background: var(--ink); }
+    .switch[aria-checked=true]::after { transform: translateX(16px); background: var(--on-ink); }
+
+    .accounts { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+    .account-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0; border-top: 1px solid var(--line); }
+    .account-row:first-child { border-top: 0; }
+    .account-info { margin-right: auto; min-width: 0; }
+    .account-name { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .quota-input { display: flex; align-items: center; gap: 0.3rem; color: var(--muted); font-size: 0.83rem; margin-top: 0.1rem; }
+    .quota-input input { width: 2.6rem; padding: 0.05rem 0.2rem; text-align: center; font-size: 0.83rem; }
+    .add-account { display: flex; gap: 0.4rem; }
+    .add-account input { padding: 0.4rem 0.6rem; }
+
+    .progress { margin-top: 1rem; padding: 0.85rem; border-radius: var(--radius); background: var(--paper); }
+    .progress-title { font-weight: 600; font-size: 0.9rem; }
+    .bar { height: 6px; background: var(--page); border-radius: 999px; overflow: hidden; margin: 0.55rem 0; }
+    .bar div { height: 100%; width: 0; background: var(--ink); transition: width 0.3s; }
+    .progress-msg { font-size: 0.83rem; color: var(--muted); }
+
+    /* ---------- Dialogs ---------- */
+    dialog { border: 0; padding: 0; color: var(--ink); background: var(--paper); }
+    dialog::backdrop { background: var(--backdrop); }
+    .modal { width: min(460px, calc(100vw - 2rem)); border-radius: 14px; }
+    .modal-body { padding: 1.4rem; }
+    .modal h3, .sheet h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+    .sheet {
+      margin: 0 0 0 auto; height: 100vh; max-height: 100vh; width: min(440px, 100vw);
+      display: flex; flex-direction: column;
+    }
+    .sheet:not([open]) { display: none; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--line); }
+    .sheet-head h3 { margin: 0; }
+    .sheet-body { padding: 1.4rem; overflow-y: auto; flex: 1; }
+    .sheet-foot { padding: 1rem 1.4rem; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 0.5rem; }
+    .sheet-section { font-weight: 700; margin: 0.5rem 0 0.9rem; }
+    .sheet-section:not(:first-child) { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.9rem; }
+    .video-modal { width: min(400px, calc(100vw - 2rem)); background: #000; border-radius: 14px; overflow: hidden; }
+    .video-modal video { display: block; width: 100%; max-height: 80vh; }
+    .video-modal .icon-btn { position: absolute; top: 8px; right: 8px; color: #fff; background: rgba(0,0,0,0.5); z-index: 1; }
+    .choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.4rem 0; cursor: pointer; }
+    .choice input { margin-top: 0.25rem; accent-color: var(--ink); }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius); }
+    .stepper button { border: 0; background: none; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; }
+    .stepper input { width: 3.2rem; border: 0; text-align: center; font-weight: 700; padding: 0; }
+    .stepper input:focus { box-shadow: none; }
+
+    .logs { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+    .logs li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.5rem; padding: 0.35rem 0; border-top: 1px solid var(--line); }
+    .logs time { color: var(--muted); }
+    .logs .lvl-WARN { color: var(--warn); }
+    .logs .lvl-ERROR { color: var(--stop); }
+    .logs .lvl-SUCCESS { color: var(--go); }
+    .logs .lvl-DEBUG { color: var(--muted); }
+
+    /* ---------- Toasts ---------- */
+    #toasts { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; flex-direction: column; gap: 0.5rem; z-index: 50; width: max-content; max-width: calc(100vw - 2rem); }
+    .toast { background: var(--ink); color: var(--on-ink); padding: 0.65rem 1rem; border-radius: var(--radius); font-size: 0.9rem; animation: rise 0.25s var(--ease-out); }
+    .toast-error { background: var(--stop); color: #fff; }
+    .toast.leaving { animation: fade-down 0.2s ease-in forwards; }
+    @keyframes rise { from { transform: translateY(10px) scale(0.98); opacity: 0; } }
+    @keyframes fade-down { to { transform: translateY(6px); opacity: 0; } }
+
+    /* ---------- Motion ---------- */
+    /* Page load: the allowance slots fill in one after another */
+    .slots.intro .slot { animation: slot-in 0.45s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
+    @keyframes slot-in { from { transform: scaleX(0.2); opacity: 0; } }
+
+    /* Dialogs open and close with motion */
+    dialog.modal[open], dialog.video-modal[open] { animation: pop-in 0.22s var(--ease-out); }
+    dialog.sheet[open] { animation: slide-in 0.3s var(--ease-out); }
+    dialog[open]::backdrop { animation: fade-in 0.22s ease-out; }
+    dialog.closing.modal, dialog.closing.video-modal { animation: pop-out 0.16s ease-in forwards; }
+    dialog.closing.sheet { animation: slide-out 0.22s ease-in forwards; }
+    dialog.closing::backdrop { animation: fade-out 0.2s ease-in forwards; }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+    @keyframes pop-out { to { opacity: 0; transform: translateY(6px) scale(0.98); } }
+    @keyframes slide-in { from { transform: translateX(100%); } }
+    @keyframes slide-out { to { transform: translateX(100%); } }
+    @keyframes fade-in { from { opacity: 0; } }
+    @keyframes fade-out { to { opacity: 0; } }
+
+    /* Queue: new reels arrive, removed ones collapse, status changes flash */
+    .row.arrive { animation: arrive 0.5s var(--ease-out); }
+    @keyframes arrive { from { opacity: 0; transform: translateY(-6px); } }
+    .row.arrive .row-main { animation: highlight 1.6s ease-out; border-radius: 4px; }
+    @keyframes highlight { from { background: color-mix(in srgb, var(--sun) 35%, transparent); } }
+    .row.changed .status { animation: status-pop 0.6s var(--ease-out); }
+    @keyframes status-pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    .row.leaving { animation: collapse 0.3s ease-in forwards; overflow: hidden; }
+    @keyframes collapse { to { opacity: 0; transform: translateX(12px); max-height: 0; padding-block: 0; } }
+    .row { max-height: 240px; }
+    .big.bump { animation: bump 0.35s var(--ease-out); }
+    @keyframes bump { 40% { transform: translateY(-4px); } }
+    .progress:not([hidden]) { animation: pop-in 0.25s var(--ease-out); }
+    .theme-btn svg { transition: transform 0.4s var(--ease-out); }
+    .theme-btn:hover svg { transform: rotate(-20deg); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><svg class="logo" viewBox="56 0 316 300" aria-hidden="true"><path d="M276 70 L330 100" stroke="#FBBC04" stroke-width="38" stroke-linecap="round"/><path d="M272 60 L332 24" stroke="#4285F4" stroke-width="40" stroke-linecap="round"/><circle cx="132" cy="60" r="56" fill="#00A04F"/><path d="M76 156 Q76 144 88 144 H340 Q352 144 352 156 A138 138 0 0 1 76 156 Z" fill="#EA4335"/></svg>Giggles <span>Reposter</span></div>
+    <button class="navlink" onclick="openActivity()">Activity</button>
+    <button class="navlink" onclick="openSheet('settings-sheet')">Settings</button>
+    <button class="icon-btn theme-btn" id="theme-btn" onclick="cycleTheme()"></button>
+    <div class="account" id="account">
+      <span class="dot off"></span><span class="hint">Checking…</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ================= Main: composer + queue ================= -->
+    <main class="main">
+      <div class="notice" id="connect-notice" hidden>
+        <span>Connect your Giggles account to post reels.</span>
+        <button class="btn btn-ink btn-sm" onclick="startGoogleOAuth()">Connect with Google</button>
+      </div>
+
+      <form class="composer" onsubmit="event.preventDefault(); submitQuickRepost();">
+        <label class="label" for="quick-url" style="display:block; margin-bottom:0.4rem;">Post a reel from a link</label>
+        <div class="composer-row">
+          <input type="text" id="quick-url" placeholder="https://www.instagram.com/reel/…" autocomplete="off">
+          <button class="btn btn-ink" id="btn-quick-submit" type="submit">Post</button>
+        </div>
+        <div class="composer-extra">
+          <button type="button" class="btn-text" id="btn-caption-toggle" style="align-self:flex-start; padding-left:0;" onclick="toggleQuickCaption()">Write my own caption</button>
+          <textarea id="quick-caption" rows="2" placeholder="Leave empty to use your caption template" hidden></textarea>
+        </div>
+      </form>
+
+      <div class="queue-head">
+        <h2>Queue</h2>
+        <div class="filters" id="filters" role="group" aria-label="Filter queue"></div>
+        <button class="btn-text" onclick="openDialog('clear-modal')">Clear…</button>
+      </div>
+      <ul class="queue" id="posts-container"></ul>
+    </main>
+
+    <!-- ================= Side column ================= -->
+    <aside class="side">
+      <section class="allowance" aria-label="Posting allowance">
+        <div class="allowance-figure">
+          <span class="big" id="allow-left">–</span>
+          <span class="of">of <span id="allow-limit">10</span> posts left<span class="window" id="allow-window">in the last 6 hours</span></span>
+        </div>
+        <div class="slots" id="allow-slots" aria-hidden="true"></div>
+        <p class="allowance-note" id="allow-note">Each post frees up its slot after the window passes.</p>
+      </section>
+
+      <section>
+        <h2 style="margin-bottom:0.25rem;">Automation</h2>
+        <div class="switch-row">
+          <div>Post new reels automatically<span class="hint">Skips the queue and posts as soon as one is found</span></div>
+          <button class="switch" role="switch" aria-checked="false" id="toggle-autorepost" aria-label="Post new reels automatically" onclick="toggleSetting('auto_repost')"></button>
+        </div>
+        <div class="switch-row">
+          <div>Check accounts in the background<span class="hint" id="interval-hint">Every 15 minutes</span></div>
+          <button class="switch" role="switch" aria-checked="false" id="toggle-autocheck" aria-label="Check accounts in the background" onclick="toggleSetting('auto_check')"></button>
+        </div>
+      </section>
+
+      <section>
+        <div class="side-head">
+          <h2>Accounts</h2>
+          <button class="btn btn-sm" id="btn-check-now" onclick="checkSourcesNow()">Check now</button>
+        </div>
+        <ul class="accounts" id="sources-list"></ul>
+        <form class="add-account" onsubmit="event.preventDefault(); addSource();">
+          <input type="text" id="new-source-input" placeholder="@username or profile link" aria-label="Instagram account to add">
+          <button class="btn btn-sm" type="submit">Add</button>
+        </form>
+
+        <div class="progress" id="manual-upload-progress" hidden>
+          <div class="progress-title" id="manual-progress-title">Posting…</div>
+          <div class="bar"><div id="manual-progress-bar"></div></div>
+          <div class="progress-msg" id="manual-progress-msg"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ================= Settings sheet ================= -->
+  <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h3 id="settings-title">Settings</h3>
+      <button class="icon-btn" aria-label="Close" onclick="closeDialog('settings-sheet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form class="sheet-body" id="settings-form" onsubmit="event.preventDefault(); saveSettings();">
+      <p class="sheet-section">Posting limits</p>
+      <div class="two-col">
+        <div class="field">
+          <label for="setting-total-limit">Posts per window</label>
+          <input type="number" id="setting-total-limit" min="1" max="100">
+        </div>
+        <div class="field">
+          <label for="setting-cycle-hours">Window length (hours)</label>
+          <input type="number" id="setting-cycle-hours" min="1" max="72" step="0.5">
+        </div>
+        <div class="field">
+          <label for="setting-post-delay">Wait between posts (min)</label>
+          <input type="number" id="setting-post-delay" min="0" max="60">
+        </div>
+        <div class="field">
+          <label for="setting-interval">Check accounts every (min)</label>
+          <input type="number" id="setting-interval" min="1" max="1440">
+        </div>
+      </div>
+      <p class="hint">Giggles allows about 10 posts every 6 hours. Going over gets posts held back.</p>
+
+      <p class="sheet-section">Caption</p>
+      <div class="field">
+        <label for="setting-caption">Caption template</label>
+        <textarea id="setting-caption" rows="3"></textarea>
+        <span class="hint"><code>{caption}</code> is replaced with the original caption. Without it, every post uses this text as-is.</span>
+      </div>
+
+      <p class="sheet-section">Instagram sign-in</p>
+      <div class="field">
+        <label for="setting-session-id">Session ID</label>
+        <input type="password" id="setting-session-id" placeholder="Paste your sessionid cookie" autocomplete="off">
+        <span class="hint">Needed to read account pages. On instagram.com, open DevTools (F12) → Application → Cookies, and copy the <code>sessionid</code> value.</span>
+      </div>
+      <div class="field">
+        <label for="setting-cookie-browser">Fallback: use cookies from a browser</label>
+        <select id="setting-cookie-browser">
+          <option value="">Don't use browser cookies</option>
+          <option value="chrome">Chrome</option>
+          <option value="edge">Edge</option>
+          <option value="firefox">Firefox</option>
+          <option value="brave">Brave</option>
+        </select>
+      </div>
+    </form>
+    <div class="sheet-foot">
+      <button class="btn" onclick="closeDialog('settings-sheet')">Cancel</button>
+      <button class="btn btn-ink" type="submit" form="settings-form">Save settings</button>
+    </div>
+  </dialog>
+
+  <!-- ================= Activity sheet ================= -->
+  <dialog class="sheet" id="activity-sheet" aria-labelledby="activity-title">
+    <div class="sheet-head">
+      <h3 id="activity-title">Activity</h3>
+      <button class="icon-btn" aria-label="Close" onclick="closeDialog('activity-sheet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body" id="log-box"><ul class="logs" id="log-list"></ul></div>
+  </dialog>
+
+  <!-- ================= Preview ================= -->
+  <dialog class="video-modal" id="preview-modal" aria-label="Video preview" onclose="stopPreview()">
+    <button class="icon-btn" aria-label="Close preview" onclick="closeDialog('preview-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <video id="preview-video-player" controls playsinline></video>
+  </dialog>
+
+  <!-- ================= Post (repost) ================= -->
+  <dialog class="modal" id="repost-modal" aria-labelledby="repost-title">
+    <form class="modal-body" onsubmit="event.preventDefault(); executeRepost();">
+      <h3 id="repost-title">Post to Giggles</h3>
+      <div class="field" style="margin-bottom:0;">
+        <label for="repost-caption-input">Caption</label>
+        <textarea id="repost-caption-input" rows="5"></textarea>
+      </div>
+      <input type="hidden" id="repost-post-id">
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeDialog('repost-modal')">Cancel</button>
+        <button class="btn btn-ink" id="btn-confirm-repost" type="submit">Post</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= Post from account ================= -->
+  <dialog class="modal" id="manual-modal" aria-labelledby="manual-title">
+    <form class="modal-body" onsubmit="event.preventDefault(); submitManualUpload();">
+      <h3 id="manual-title">Post from account</h3>
+      <p class="hint" style="margin:-0.5rem 0 1.1rem;">Finds this account's newest reels you haven't posted yet and posts them one by one.</p>
+      <div class="field">
+        <span class="label">How many reels</span>
+        <div class="stepper">
+          <button type="button" aria-label="Fewer" onclick="stepManualCount(-1)">−</button>
+          <input type="number" id="manual-upload-count" min="1" max="50" value="3" aria-label="Number of reels">
+          <button type="button" aria-label="More" onclick="stepManualCount(1)">+</button>
+        </div>
+        <span class="hint" id="manual-allow-hint"></span>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="manual-upload-caption">Caption <span class="hint">(optional)</span></label>
+        <textarea id="manual-upload-caption" rows="2" placeholder="Leave empty to use your caption template"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeDialog('manual-modal')">Cancel</button>
+        <button class="btn btn-ink" id="btn-manual-upload-submit" type="submit">Start posting</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= Clear queue ================= -->
+  <dialog class="modal" id="clear-modal" aria-labelledby="clear-title">
+    <form class="modal-body" onsubmit="event.preventDefault(); executeClearQueue();">
+      <h3 id="clear-title">Clear queue</h3>
+      <div role="radiogroup" aria-label="Which reels to clear" style="margin-bottom:1rem;">
+        <label class="choice"><input type="radio" name="clear-scope" value="reposted" checked><span>Posted reels</span></label>
+        <label class="choice"><input type="radio" name="clear-scope" value="failed"><span>Failed reels</span></label>
+        <label class="choice"><input type="radio" name="clear-scope" value="pending"><span>Reels waiting to be posted</span></label>
+        <label class="choice"><input type="radio" name="clear-scope" value="all"><span>Everything</span></label>
+      </div>
+      <label class="choice"><input type="checkbox" id="clear-delete-files-checkbox" checked><span>Delete the downloaded videos too<br><span class="hint">Frees up disk space</span></span></label>
+      <label class="choice"><input type="checkbox" id="clear-reset-quota-checkbox"><span>Reset the posting allowance<br><span class="hint">Only if you're sure Giggles' limit has reset</span></span></label>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeDialog('clear-modal')">Cancel</button>
+        <button class="btn btn-danger" id="btn-confirm-clear-queue" type="submit">Clear</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <script>
+    let currentSettings = {};
+    let postsData = [];
+    let quota = null;
+    let queueFilter = "all";
+    let manualSource = "";
+    let seenPosts = null;       // id -> status from the previous render (null before first render)
+
+    const ICONS = {
+      open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>',
+      close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      play: '<svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>',
+      film: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>'
+    };
+
+    // ---------- Helpers ----------
+    function toast(message, type = "info") {
+      const el = document.createElement("div");
+      el.className = "toast" + (type === "error" ? " toast-error" : "");
+      el.textContent = message;
+      document.getElementById("toasts").appendChild(el);
+      setTimeout(() => {
+        el.classList.add("leaving");
+        el.addEventListener("animationend", () => el.remove(), { once: true });
+        if (reduceMotion.matches) el.remove();
+      }, type === "error" ? 7000 : 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    // Safely embed a value as a JS argument inside an inline on* attribute.
+    function jsArg(value) { return escapeHtml(JSON.stringify(value ?? "")); }
+    // Only allow http(s) links from scraped data into href/src attributes.
+    function safeUrl(url) {
+      const u = String(url || "");
+      return /^https?:\/\//i.test(u) || u.startsWith("/media/") ? escapeHtml(u) : "";
+    }
+    // Lowercase Instagram username for a URL / @handle (mirrors normalize_source in config.py).
+    function normalizeSource(src) {
+      let s = String(src || "").trim().toLowerCase();
+      const m = s.match(/instagram\.com\/([^\/?#]+)/);
+      if (m) s = m[1];
+      return s.replace(/^\/+|\/+$/g, "").replace(/^@/, "").trim();
+    }
+    function timeAgo(iso) {
+      if (!iso) return "";
+      const sec = (Date.now() - new Date(iso).getTime()) / 1000;
+      if (isNaN(sec)) return "";
+      if (sec < 60) return "just now";
+      if (sec < 3600) return `${Math.floor(sec / 60)} min ago`;
+      if (sec < 86400) return `${Math.floor(sec / 3600)} h ago`;
+      return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    }
+    function plural(n, word) { return `${n} ${word}${n === 1 ? "" : "s"}`; }
+    function durationText(mins) {
+      if (mins < 60) return plural(mins, "minute");
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return m ? `${h} h ${m} min` : plural(h, "hour");
+    }
+
+    // ---------- Dialogs ----------
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function openDialog(id) {
+      const d = document.getElementById(id);
+      d.classList.remove("closing");
+      if (!d.open) d.showModal();
+    }
+    // Play the exit animation, then actually close
+    function closeDialog(id) {
+      const d = typeof id === "string" ? document.getElementById(id) : id;
+      if (!d.open || d.classList.contains("closing")) return;
+      if (reduceMotion.matches) { d.close(); return; }
+      d.classList.add("closing");
+      const finish = () => { d.classList.remove("closing"); if (d.open) d.close(); };
+      d.addEventListener("animationend", finish, { once: true });
+      setTimeout(finish, 350);  // in case the browser skips the animation
+    }
+    // Esc goes through the same animated close
+    document.querySelectorAll("dialog").forEach(d => {
+      d.addEventListener("cancel", (e) => { e.preventDefault(); closeDialog(d); });
+      d.addEventListener("close", () => d.classList.remove("closing"));
+    });
+    function openSheet(id) {
+      if (id === "settings-sheet") fillSettingsForm();
+      openDialog(id);
+    }
+    function openActivity() { loadLogs(true); openDialog("activity-sheet"); }
+    // Click on the backdrop closes a dialog
+    document.addEventListener("click", (e) => {
+      if (e.target.tagName === "DIALOG") closeDialog(e.target);
+    });
+
+    // ---------- Theme ----------
+    const THEME_ICONS = {
+      system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+      light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+      dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'
+    };
+    const THEME_NAMES = { system: "Match system", light: "Light", dark: "Dark" };
+    function currentTheme() { return localStorage.getItem("theme") || "system"; }
+    function renderThemeButton() {
+      const t = currentTheme();
+      const next = { system: "light", light: "dark", dark: "system" }[t];
+      const btn = document.getElementById("theme-btn");
+      btn.innerHTML = THEME_ICONS[t];
+      btn.title = `Theme: ${THEME_NAMES[t]}. Click for ${THEME_NAMES[next].toLowerCase()}.`;
+      btn.setAttribute("aria-label", btn.title);
+    }
+    function cycleTheme() {
+      const next = { system: "light", light: "dark", dark: "system" }[currentTheme()];
+      if (next === "system") { localStorage.removeItem("theme"); delete document.documentElement.dataset.theme; }
+      else { localStorage.setItem("theme", next); document.documentElement.dataset.theme = next; }
+      renderThemeButton();
+      toast(`Theme: ${THEME_NAMES[next]}`);
+    }
+    renderThemeButton();
+
+    // ---------- Google PKCE OAuth ----------
+    function base64url(bytes) {
+      return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    async function sha256(verifier) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+      return base64url(new Uint8Array(digest));
+    }
+    async function startGoogleOAuth() {
+      try {
+        const configRes = await fetch("/api/config");
+        const config = await configRes.json();
+        const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+        sessionStorage.setItem("pkce_verifier", verifier);
+        const challenge = await sha256(verifier);
+        const params = new URLSearchParams({
+          provider: "google",
+          redirect_to: `${location.origin}/auth/callback`,
+          code_challenge: challenge,
+          code_challenge_method: "s256"
+        });
+        location.href = `${config.supabase_url}/auth/v1/authorize?${params}`;
+      } catch (err) {
+        toast("Couldn't start sign-in: " + err.message, "error");
+      }
+    }
+
+    let isConnected = false;
+    async function checkAuth() {
+      try {
+        const data = await (await fetch("/api/auth/status")).json();
+        isConnected = !!data.authenticated;
+        const el = document.getElementById("account");
+        if (isConnected) {
+          el.innerHTML = `<span class="dot"></span><span title="${escapeHtml(data.email || "")}">${escapeHtml(data.name || data.email || "Connected")}</span>
+            <button class="btn-text" onclick="signOut()">Sign out</button>`;
+        } else {
+          el.innerHTML = `<span class="dot off"></span><span class="hint">Giggles not connected</span>`;
+        }
+        document.getElementById("connect-notice").hidden = isConnected;
+      } catch (e) {
+        console.error("Auth status error:", e);
+      }
+    }
+    async function signOut() {
+      if (!confirm("Sign out of Giggles? Automatic posting stops until you connect again.")) return;
+      await fetch("/api/auth/signout", { method: "POST" });
+      toast("Signed out");
+      checkAuth();
+    }
+
+    // ---------- Queue ----------
+    const STATUS_LABEL = { detected: "Found", downloaded: "Ready", reposted: "Posted", failed: "Failed" };
+    const FILTERS = [
+      { key: "all", label: "All", test: () => true },
+      { key: "waiting", label: "Waiting", test: p => p.status === "detected" || p.status === "downloaded" },
+      { key: "posted", label: "Posted", test: p => p.status === "reposted" },
+      { key: "failed", label: "Failed", test: p => p.status === "failed" },
+    ];
+
+    async function loadPosts() {
+      try {
+        postsData = await (await fetch("/api/posts")).json();
+        renderPosts();
+      } catch (e) {
+        console.error("Error loading posts:", e);
+      }
+    }
+
+    function setFilter(key) { queueFilter = key; renderPosts(); }
+
+    function renderPosts() {
+      document.getElementById("filters").innerHTML = FILTERS.map(f => {
+        const n = postsData.filter(f.test).length;
+        if (f.key === "failed" && n === 0 && queueFilter !== "failed") return "";
+        return `<button class="filter" aria-pressed="${queueFilter === f.key}" onclick="setFilter('${f.key}')">${f.label}<span class="n">${n}</span></button>`;
+      }).join("");
+
+      const container = document.getElementById("posts-container");
+      const filter = FILTERS.find(f => f.key === queueFilter) || FILTERS[0];
+      const visible = postsData.filter(filter.test);
+
+      if (postsData.length === 0 || visible.length === 0) {
+        seenPosts = new Map(postsData.map(p => [p.id, p.status || "detected"]));
+      }
+      if (postsData.length === 0) {
+        container.innerHTML = `<li class="empty">
+            <p>Your queue is empty</p>
+            <p>Paste a reel link above, or check your accounts for new reels.</p>
+            <button class="btn" onclick="checkSourcesNow()">Check accounts now</button>
+          </li>`;
+        return;
+      }
+      if (visible.length === 0) {
+        container.innerHTML = `<li class="empty"><p>Nothing here</p><p>No reels match this filter.</p></li>`;
+        return;
+      }
+
+      container.innerHTML = visible.map(post => {
+        const status = post.status || "detected";
+        const thumb = safeUrl(post.local_thumbnail ? `/media/${encodeURIComponent(post.local_thumbnail)}` : post.thumbnail);
+        const who = post.uploader ? "@" + post.uploader : (post.source === "quick_repost" ? "From a link" : "Instagram");
+        const when = status === "reposted" ? `posted ${timeAgo(post.reposted_at)}` : `found ${timeAgo(post.created_at)}`;
+        const thumbInner = thumb
+          ? `<img src="${thumb}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+          : ICONS.film;
+        const primary = status === "reposted"
+          ? `<button class="btn-text" onclick="openRepostModal(${jsArg(post.id)})">Post again</button>`
+          : `<button class="btn btn-sm ${status === "failed" ? "" : "btn-ink"}" onclick="openRepostModal(${jsArg(post.id)})">${status === "failed" ? "Retry" : "Post"}</button>`;
+        const thumbAction = post.video_file
+          ? `onclick="openPreview(${jsArg(post.video_file)})" aria-label="Play video"`
+          : `onclick="downloadPost(${jsArg(post.id)}, this)" aria-label="Download video to preview" title="Download to preview"`;
+
+        const prevStatus = seenPosts ? seenPosts.get(post.id) : status;
+        const motion = prevStatus === undefined ? " arrive" : (prevStatus !== status ? " changed" : "");
+        return `<li class="row${motion}" data-id="${escapeHtml(post.id)}">
+            <button class="thumb" ${thumbAction}>${thumbInner}${post.video_file ? `<span class="play">${ICONS.play}</span>` : ""}</button>
+            <div class="row-main">
+              <div class="row-top"><strong>${escapeHtml(who)}</strong><span class="row-meta">${escapeHtml(when)}</span></div>
+              <p class="caption">${escapeHtml(post.caption || "No caption")}</p>
+              ${post.error && status !== "reposted" ? `<p class="row-error">${escapeHtml(post.error)}</p>` : ""}
+            </div>
+            <div class="row-side">
+              <span class="status status-${escapeHtml(status)}">${escapeHtml(STATUS_LABEL[status] || status)}</span>
+              ${primary}
+              ${safeUrl(post.url) ? `<a class="icon-btn" href="${safeUrl(post.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open on Instagram" title="Open on Instagram">${ICONS.open}</a>` : "<span></span>"}
+              <button class="icon-btn" onclick="deletePost(${jsArg(post.id)})" aria-label="Remove from queue" title="Remove from queue">${ICONS.trash}</button>
+            </div>
+          </li>`;
+      }).join("");
+      seenPosts = new Map(postsData.map(p => [p.id, p.status || "detected"]));
+    }
+
+    function animateRowOut(id) {
+      const row = [...document.querySelectorAll(".row")].find(r => r.dataset.id === id);
+      if (!row || reduceMotion.matches) return Promise.resolve();
+      return new Promise(res => {
+        row.classList.add("leaving");
+        row.addEventListener("animationend", res, { once: true });
+        setTimeout(res, 400);
+      });
+    }
+
+    async function downloadPost(id, btn) {
+      if (btn) btn.disabled = true;
+      toast("Downloading video…");
+      try {
+        const data = await (await fetch(`/api/posts/download/${encodeURIComponent(id)}`, { method: "POST" })).json();
+        if (data.success) {
+          toast("Downloaded");
+          await loadPosts();
+          openPreview(data.video_file);
+        } else {
+          toast("Download failed: " + (data.error || "unknown error"), "error");
+        }
+      } catch (e) {
+        toast("Download failed: " + e.message, "error");
+      } finally {
+        loadPosts();
+      }
+    }
+
+    async function deletePost(id) {
+      const post = postsData.find(p => p.id === id);
+      if (!confirm(`Remove this reel from the queue${post && post.video_file ? " and delete its video file" : ""}?`)) return;
+      try {
+        await fetch(`/api/posts/${encodeURIComponent(id)}?delete_files=true`, { method: "DELETE" });
+        await animateRowOut(id);
+        toast("Removed from queue");
+        loadPosts();
+        updateQuota();
+      } catch (e) {
+        toast("Couldn't remove it: " + e.message, "error");
+      }
+    }
+
+    async function executeClearQueue() {
+      const scope = document.querySelector('input[name="clear-scope"]:checked').value;
+      const btn = document.getElementById("btn-confirm-clear-queue");
+      if (scope === "all" && !confirm("Clear every reel from the queue?")) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/posts/clear", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scope,
+            delete_files: document.getElementById("clear-delete-files-checkbox").checked,
+            reset_quota: document.getElementById("clear-reset-quota-checkbox").checked
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const mb = (data.bytes_freed / (1024 * 1024)).toFixed(1);
+          toast(`Cleared ${plural(data.posts_cleared, "reel")}${data.files_deleted ? `, freed ${mb} MB` : ""}`);
+          closeDialog("clear-modal");
+          loadPosts();
+          updateQuota();
+        } else {
+          toast("Couldn't clear the queue: " + (data.error || "unknown error"), "error");
+        }
+      } catch (e) {
+        toast("Couldn't clear the queue: " + e.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- Preview ----------
+    function openPreview(videoFile) {
+      const player = document.getElementById("preview-video-player");
+      player.src = `/media/${encodeURIComponent(videoFile)}`;
+      openDialog("preview-modal");
+      player.play().catch(() => {});
+    }
+    function stopPreview() {
+      const player = document.getElementById("preview-video-player");
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+    }
+
+    // ---------- Posting ----------
+    function openRepostModal(id) {
+      const post = postsData.find(p => p.id === id);
+      if (!post) return;
+      document.getElementById("repost-post-id").value = id;
+      document.getElementById("repost-caption-input").value = post.repost_caption || post.caption || "";
+      document.getElementById("repost-title").textContent = post.status === "reposted" ? "Post again to Giggles" : "Post to Giggles";
+      openDialog("repost-modal");
+      document.getElementById("repost-caption-input").focus();
+    }
+
+    async function executeRepost() {
+      const id = document.getElementById("repost-post-id").value;
+      const caption = document.getElementById("repost-caption-input").value;
+      const btn = document.getElementById("btn-confirm-repost");
+      const post = postsData.find(p => p.id === id);
+      const allowDuplicate = !!(post && post.status === "reposted");
+      btn.textContent = "Posting…";
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/posts/repost/${encodeURIComponent(id)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ custom_caption: caption, allow_duplicate: allowDuplicate })
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast("Posted to Giggles");
+          closeDialog("repost-modal");
+        } else {
+          toast("Couldn't post: " + (data.error || data.detail), "error");
+        }
+      } catch (e) {
+        toast("Couldn't post: " + e.message, "error");
+      } finally {
+        btn.textContent = "Post";
+        btn.disabled = false;
+        loadPosts();
+        updateQuota();
+      }
+    }
+
+    function toggleQuickCaption() {
+      const ta = document.getElementById("quick-caption");
+      const btn = document.getElementById("btn-caption-toggle");
+      ta.hidden = !ta.hidden;
+      btn.textContent = ta.hidden ? "Write my own caption" : "Use my caption template instead";
+      if (ta.hidden) ta.value = ""; else ta.focus();
+    }
+
+    async function submitQuickRepost() {
+      const url = document.getElementById("quick-url").value.trim();
+      const caption = document.getElementById("quick-caption").value.trim();
+      if (!url) { toast("Paste an Instagram reel link first"); document.getElementById("quick-url").focus(); return; }
+      const btn = document.getElementById("btn-quick-submit");
+      btn.textContent = "Posting…";
+      btn.disabled = true;
+      try {
+        const send = (allowDuplicate) => fetch("/api/posts/quick-repost", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, custom_caption: caption || null, allow_duplicate: allowDuplicate })
+        }).then(r => r.json());
+        let data = await send(false);
+        if (!data.success && data.already_reposted && confirm(data.error + "\n\nPost it again?")) {
+          data = await send(true);
+        }
+        if (data.success) {
+          toast(data.message ? "Downloaded and added to the queue" : "Posted to Giggles");
+          document.getElementById("quick-url").value = "";
+          if (!document.getElementById("quick-caption").hidden) toggleQuickCaption();
+        } else if (!data.already_reposted) {
+          toast("Couldn't post: " + (data.error || data.detail), "error");
+        }
+      } catch (e) {
+        toast("Couldn't post: " + e.message, "error");
+      } finally {
+        btn.textContent = "Post";
+        btn.disabled = false;
+        loadPosts();
+        updateQuota();
+      }
+    }
+
+    // ---------- Allowance ----------
+    async function updateQuota() {
+      try {
+        quota = await (await fetch("/api/daily-quota")).json();
+      } catch (e) { return; }
+      const limit = quota.cycle_limit || quota.daily_limit || 10;
+      const left = Math.max(0, quota.remaining_total ?? (limit - quota.total_reposted));
+      const hours = quota.cycle_hours || 6;
+      const bigEl = document.getElementById("allow-left");
+      if (bigEl.textContent !== "–" && bigEl.textContent !== String(left)) {
+        bigEl.classList.remove("bump"); void bigEl.offsetWidth; bigEl.classList.add("bump");
+      }
+      bigEl.textContent = left;
+      document.getElementById("allow-limit").textContent = limit;
+      document.getElementById("allow-window").textContent = `in this ${hours}-hour window`;
+      const slotCount = Math.min(limit, 30);
+      const freeSlots = Math.round(left / limit * slotCount);
+      const slotsEl = document.getElementById("allow-slots");
+      if (slotsEl.children.length !== slotCount) {
+        // First render (or limit changed): build the slots and play the fill-in once
+        slotsEl.innerHTML = Array.from({ length: slotCount }, (_, i) => `<span class="slot" style="--i:${i}"></span>`).join("");
+        slotsEl.classList.add("intro");
+        setTimeout(() => slotsEl.classList.remove("intro"), 2500);
+      }
+      // Update in place so free/used changes cross-fade instead of re-rendering
+      [...slotsEl.children].forEach((el, i) => el.classList.toggle("free", i < freeSlots));
+      const note = document.getElementById("allow-note");
+      if (quota.total_reposted === 0) {
+        note.textContent = `Nothing posted in the last ${plural(hours, "hour")}.`;
+      } else if (left === 0) {
+        note.textContent = `Limit reached. The next slot frees up in ${durationText(quota.next_slot_in_minutes || 1)}.`;
+      } else {
+        note.textContent = `${plural(quota.total_reposted, "post")} in the last ${plural(hours, "hour")}. The oldest frees up in ${durationText(quota.next_slot_in_minutes || 1)}.`;
+      }
+      // Don't rebuild the account list while someone is typing a quota into it
+      if (!document.getElementById("sources-list").contains(document.activeElement)) renderSources();
+    }
+
+    // ---------- Accounts ----------
+    function getSourceQuota(src) {
+      const quotas = currentSettings.daily_source_quotas || {};
+      const key = normalizeSource(src);
+      for (const [k, v] of Object.entries(quotas)) {
+        if (normalizeSource(k) === key) return v;
+      }
+      return 3;
+    }
+    function sourcePosted(src) {
+      if (!quota || !quota.sources) return null;
+      const key = normalizeSource(src);
+      for (const [k, v] of Object.entries(quota.sources)) {
+        if (normalizeSource(k) === key) return v.reposted;
+      }
+      return 0;
+    }
+
+    function renderSources() {
+      const list = document.getElementById("sources-list");
+      const sources = currentSettings.sources || [];
+      const hours = currentSettings.quota_cycle_hours || 6;
+      if (sources.length === 0) {
+        list.innerHTML = `<li class="hint" style="padding:0.25rem 0 0.5rem;">Add an Instagram account to start finding reels.</li>`;
+        return;
+      }
+      list.innerHTML = sources.map((s, idx) => {
+        const q = Number(getSourceQuota(s)) || 3;
+        const posted = sourcePosted(s);
+        return `<li class="account-row">
+            <div class="account-info">
+              <span class="account-name" title="${escapeHtml(s)}">@${escapeHtml(normalizeSource(s))}</span>
+              <label class="quota-input" title="Most reels to post from this account per ${hours}-hour window">
+                ${posted !== null ? `${posted} of` : "Up to"}
+                <input type="number" min="0" max="50" value="${q}" aria-label="Most posts per window from @${escapeHtml(normalizeSource(s))}" onchange="updateSingleQuota(${idx}, this.value)">
+                posted
+              </label>
+            </div>
+            <button class="btn btn-sm" onclick="openManualUpload(${idx})">Post now</button>
+            <button class="icon-btn" onclick="removeSource(${idx})" aria-label="Stop watching @${escapeHtml(normalizeSource(s))}" title="Stop watching">${ICONS.close}</button>
+          </li>`;
+      }).join("");
+    }
+
+    async function updateSingleQuota(idx, value) {
+      const src = currentSettings.sources[idx];
+      if (!src) return;
+      currentSettings.daily_source_quotas = currentSettings.daily_source_quotas || {};
+      // Replace any key that refers to the same account so there's only one entry
+      for (const k of Object.keys(currentSettings.daily_source_quotas)) {
+        if (normalizeSource(k) === normalizeSource(src)) delete currentSettings.daily_source_quotas[k];
+      }
+      currentSettings.daily_source_quotas[src] = Math.max(0, parseInt(value) || 0);
+      if (await persistSettings()) toast(`@${normalizeSource(src)} can post up to ${currentSettings.daily_source_quotas[src]} per window`);
+    }
+
+    async function addSource() {
+      const input = document.getElementById("new-source-input");
+      let val = input.value.trim();
+      if (!val) return;
+      if (!val.startsWith("http")) val = `https://www.instagram.com/${val.replace(/^@/, "")}/`;
+      const name = normalizeSource(val);
+      if (!name) { toast("That doesn't look like an Instagram account"); return; }
+      currentSettings.sources = currentSettings.sources || [];
+      if (currentSettings.sources.some(s => normalizeSource(s) === name)) {
+        toast(`@${name} is already on the list`);
+        return;
+      }
+      currentSettings.sources.push(val);
+      currentSettings.daily_source_quotas = currentSettings.daily_source_quotas || {};
+      currentSettings.daily_source_quotas[val] = 3;
+      if (await persistSettings()) {
+        input.value = "";
+        renderSources();
+        toast(`Watching @${name}`);
+      }
+    }
+
+    async function removeSource(idx) {
+      const src = currentSettings.sources[idx];
+      if (!src || !confirm(`Stop watching @${normalizeSource(src)}? Reels already in the queue stay.`)) return;
+      currentSettings.sources.splice(idx, 1);
+      if (currentSettings.daily_source_quotas) {
+        for (const k of Object.keys(currentSettings.daily_source_quotas)) {
+          if (normalizeSource(k) === normalizeSource(src)) delete currentSettings.daily_source_quotas[k];
+        }
+      }
+      if (await persistSettings()) {
+        renderSources();
+        toast(`Stopped watching @${normalizeSource(src)}`);
+      }
+    }
+
+    async function checkSourcesNow() {
+      const btn = document.getElementById("btn-check-now");
+      btn.textContent = "Checking…";
+      btn.disabled = true;
+      toast("Checking accounts for new reels…");
+      try {
+        const data = await (await fetch("/api/posts/check", { method: "POST" })).json();
+        if (data.status === "already_running") {
+          toast("A check is already running");
+        } else if (data.status === "cycle_limit_reached") {
+          toast("Posting limit reached, so no new reels were fetched");
+        } else if (data.status === "error") {
+          toast("Check failed: " + (data.message || "unknown error"), "error");
+        } else {
+          const n = data.new_posts_found || 0;
+          toast(n ? `Found ${plural(n, "new reel")}` : "No new reels");
+        }
+      } catch (e) {
+        toast("Check failed: " + e.message, "error");
+      } finally {
+        btn.textContent = "Check now";
+        btn.disabled = false;
+        loadPosts();
+        updateQuota();
+      }
+    }
+
+    // ---------- Post from account (manual upload) ----------
+    function openManualUpload(idx) {
+      manualSource = currentSettings.sources[idx];
+      if (!manualSource) return;
+      document.getElementById("manual-title").textContent = `Post from @${normalizeSource(manualSource)}`;
+      const left = quota ? quota.remaining_total : null;
+      const q = Number(getSourceQuota(manualSource)) || 3;
+      document.getElementById("manual-upload-count").value = Math.max(1, left !== null ? Math.min(q, left || 1) : q);
+      document.getElementById("manual-allow-hint").textContent =
+        left !== null ? `You have ${plural(left, "post")} left in this window.` : "";
+      openDialog("manual-modal");
+    }
+    function stepManualCount(d) {
+      const el = document.getElementById("manual-upload-count");
+      el.value = Math.min(50, Math.max(1, (parseInt(el.value) || 1) + d));
+    }
+
+    let manualPollTimer = null;
+    let manualWatching = false;  // true once we've seen this upload running in this page
+
+    async function submitManualUpload() {
+      const count = parseInt(document.getElementById("manual-upload-count").value) || 1;
+      const customCaption = document.getElementById("manual-upload-caption").value.trim() || null;
+      const btn = document.getElementById("btn-manual-upload-submit");
+      btn.disabled = true;
+      try {
+        const data = await (await fetch("/api/posts/manual-upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: manualSource, count, custom_caption: customCaption })
+        })).json();
+        if (data.success) {
+          closeDialog("manual-modal");
+          document.getElementById("manual-upload-caption").value = "";
+          startManualStatusPolling();
+        } else {
+          toast(data.error || data.detail || "Couldn't start posting", "error");
+        }
+      } catch (e) {
+        toast("Couldn't start posting: " + e.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function startManualStatusPolling() {
+      manualWatching = true;
+      if (manualPollTimer) clearInterval(manualPollTimer);
+      pollManualUploadStatus();
+      manualPollTimer = setInterval(pollManualUploadStatus, 2000);
+    }
+
+    async function pollManualUploadStatus() {
+      let st;
+      try { st = await (await fetch("/api/posts/manual-upload/status")).json(); } catch (e) { return; }
+      const box = document.getElementById("manual-upload-progress");
+      const title = document.getElementById("manual-progress-title");
+      const bar = document.getElementById("manual-progress-bar");
+      const msg = document.getElementById("manual-progress-msg");
+      const who = st.source ? "@" + normalizeSource(st.source) : "account";
+
+      if (st.running) {
+        manualWatching = true;
+        if (!manualPollTimer) manualPollTimer = setInterval(pollManualUploadStatus, 2000);
+        box.hidden = false;
+        const total = st.total || 1;
+        const done = (st.uploaded_ids || []).length;
+        bar.style.width = Math.max(4, Math.round(((st.current || 0) / total) * 100)) + "%";
+        title.textContent = `Posting from ${who}: ${done} of ${total} done`;
+        if (st.step === "waiting_break") {
+          const s = st.break_seconds_left || 0;
+          msg.textContent = `Next post in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        } else if (st.step === "fetching") {
+          msg.textContent = "Looking for reels you haven't posted…";
+        } else if (st.step === "downloading") {
+          msg.textContent = `Downloading reel ${st.current} of ${total}…`;
+        } else if (st.step === "uploading") {
+          msg.textContent = `Posting reel ${st.current} of ${total}…`;
+        } else {
+          msg.textContent = st.message || "";
+        }
+        return;
+      }
+
+      if (manualPollTimer) { clearInterval(manualPollTimer); manualPollTimer = null; }
+      if (manualWatching) {
+        manualWatching = false;
+        if (st.step === "error") toast(st.error || st.message || "Posting stopped", "error");
+        else if (st.step === "completed") toast(st.message || "Finished posting");
+        loadPosts();
+        updateQuota();
+      }
+      // Show the last result briefly, then hide
+      if (st.step === "completed" || st.step === "error") {
+        if (!box.hidden) {
+          bar.style.width = st.step === "completed" ? "100%" : bar.style.width;
+          title.textContent = st.step === "completed" ? "Finished" : "Stopped";
+          msg.textContent = st.message || st.error || "";
+          setTimeout(() => { box.hidden = true; }, 8000);
+        }
+      } else {
+        box.hidden = true;
+      }
+    }
+
+    // ---------- Settings ----------
+    async function loadSettings() {
+      currentSettings = await (await fetch("/api/settings")).json();
+      renderToggles();
+      renderSources();
+    }
+
+    function renderToggles() {
+      document.getElementById("toggle-autorepost").setAttribute("aria-checked", !!currentSettings.auto_repost);
+      document.getElementById("toggle-autocheck").setAttribute("aria-checked", !!currentSettings.auto_check);
+      const mins = currentSettings.check_interval_minutes || 15;
+      document.getElementById("interval-hint").textContent = currentSettings.auto_check
+        ? `Every ${durationText(mins)}` : "Off. Use “Check now” instead";
+    }
+
+    function fillSettingsForm() {
+      const s = currentSettings;
+      document.getElementById("setting-cycle-hours").value = s.quota_cycle_hours || 6;
+      document.getElementById("setting-total-limit").value = s.daily_total_limit || 10;
+      document.getElementById("setting-interval").value = s.check_interval_minutes || 15;
+      document.getElementById("setting-post-delay").value = Math.round((s.post_delay_seconds ?? 180) / 60);
+      document.getElementById("setting-caption").value = s.caption_template ?? "{caption}";
+      document.getElementById("setting-cookie-browser").value = s.cookie_browser || "";
+      document.getElementById("setting-session-id").value = s.instagram_session_id || "";
+    }
+
+    async function persistSettings() {
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(currentSettings)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          toast("Couldn't save: " + (err.detail || res.status), "error");
+          return false;
+        }
+        return true;
+      } catch (e) {
+        toast("Couldn't save: " + e.message, "error");
+        return false;
+      }
+    }
+
+    async function toggleSetting(key) {
+      currentSettings[key] = !currentSettings[key];
+      renderToggles();
+      if (await persistSettings()) {
+        const on = currentSettings[key];
+        toast(key === "auto_repost"
+          ? (on ? "New reels will post automatically" : "New reels will wait in the queue")
+          : (on ? "Background checks on" : "Background checks off"));
+      } else {
+        currentSettings[key] = !currentSettings[key];
+        renderToggles();
+      }
+    }
+
+    async function saveSettings() {
+      const prev = { ...currentSettings };
+      currentSettings.quota_cycle_hours = parseFloat(document.getElementById("setting-cycle-hours").value) || 6;
+      currentSettings.daily_total_limit = parseInt(document.getElementById("setting-total-limit").value) || 10;
+      currentSettings.check_interval_minutes = parseInt(document.getElementById("setting-interval").value) || 15;
+      const delay = parseInt(document.getElementById("setting-post-delay").value);
+      currentSettings.post_delay_seconds = (isNaN(delay) ? 3 : delay) * 60;
+      currentSettings.caption_template = document.getElementById("setting-caption").value;
+      currentSettings.cookie_browser = document.getElementById("setting-cookie-browser").value;
+      currentSettings.instagram_session_id = document.getElementById("setting-session-id").value.trim();
+      if (await persistSettings()) {
+        toast("Settings saved");
+        closeDialog("settings-sheet");
+        renderToggles();
+        renderSources();
+        updateQuota();
+      } else {
+        currentSettings = prev;
+      }
+    }
+
+    // ---------- Activity ----------
+    async function loadLogs(force = false) {
+      if (!force && !document.getElementById("activity-sheet").open) return;
+      try {
+        const logs = await (await fetch("/api/logs")).json();
+        const box = document.getElementById("log-box");
+        const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+        document.getElementById("log-list").innerHTML = logs.length
+          ? logs.map(l => `<li class="lvl-${escapeHtml(l.level)}"><time>${escapeHtml(l.time)}</time><span>${escapeHtml(l.message)}</span></li>`).join("")
+          : `<li><span></span><span class="hint">Nothing has happened yet.</span></li>`;
+        if (atBottom || force) box.scrollTop = box.scrollHeight;
+      } catch (e) {}
+    }
+
+    // ---------- Init ----------
+    (async () => {
+      await checkAuth();
+      await loadSettings();
+      await Promise.all([loadPosts(), updateQuota()]);
+      pollManualUploadStatus();
+      setInterval(loadLogs, 3000);
+      setInterval(updateQuota, 15000);
+      setInterval(loadPosts, 15000);
+      setInterval(checkAuth, 60000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connecting to Giggles</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2256%200%20316%20300%22%3E%3Cpath%20d%3D%22M276%2070%20L330%20100%22%20stroke%3D%22%23FBBC04%22%20stroke-width%3D%2238%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M272%2060%20L332%2024%22%20stroke%3D%22%234285F4%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%2300A04F%22/%3E%3Cpath%20d%3D%22M76%20156%20Q76%20144%2088%20144%20H340%20Q352%20144%20352%20156%20A138%20138%200%200%201%2076%20156%20Z%22%20fill%3D%22%23EA4335%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      const t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <style>
+    :root { --page: #EEF1EF; --paper: #FFFFFF; --ink: #17161C; --muted: #676C73; --go: #1F7A4D; --stop: #B42318; color-scheme: light; }
+    :root[data-theme="dark"] { --page: #141519; --paper: #1D1E23; --ink: #ECEDEF; --muted: #9A9FA7; --go: #5BC58A; --stop: #F97066; color-scheme: dark; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --page: #141519; --paper: #1D1E23; --ink: #ECEDEF; --muted: #9A9FA7; --go: #5BC58A; --stop: #F97066; color-scheme: dark; }
+    }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--page); color: var(--ink);
+      font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .card { background: var(--paper); border-radius: 14px; padding: 2.25rem 2rem; width: min(380px, calc(100vw - 2rem)); text-align: center; }
+    .logo { width: 56px; height: 54px; margin-bottom: 1.1rem; animation: bob 1.4s ease-in-out infinite; }
+    .done .logo, .failed .logo { animation: none; }
+    @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+    h1 { font-size: 1.25rem; margin: 0 0 0.4rem; }
+    p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .done p { color: var(--go); }
+    .failed p { color: var(--stop); }
+    a { display: inline-block; margin-top: 1.25rem; color: var(--ink); font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .logo { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <svg class="logo" viewBox="56 0 316 300" aria-hidden="true"><path d="M276 70 L330 100" stroke="#FBBC04" stroke-width="38" stroke-linecap="round"/><path d="M272 60 L332 24" stroke="#4285F4" stroke-width="40" stroke-linecap="round"/><circle cx="132" cy="60" r="56" fill="#00A04F"/><path d="M76 156 Q76 144 88 144 H340 Q352 144 352 156 A138 138 0 0 1 76 156 Z" fill="#EA4335"/></svg>
+    <h1 id="title">Connecting to Giggles…</h1>
+    <p id="status">Finishing sign-in with Google.</p>
+    <a href="/" id="back" hidden>Back to dashboard</a>
+  </main>
+  <script>
+    (async () => {
+      const card = document.getElementById("card");
+      const status = document.getElementById("status");
+      const title = document.getElementById("title");
+      try {
+        const query = new URLSearchParams(location.search);
+        if (query.get("error")) throw new Error(query.get("error_description") || query.get("error"));
+        const code = query.get("code");
+        if (!code) throw new Error("Google didn't send back a sign-in code. Try connecting again.");
+        const verifier = sessionStorage.getItem("pkce_verifier") || "";
+        const res = await fetch("/api/auth/pkce", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || data.error || "Sign-in didn't complete.");
+        card.className = "card done";
+        title.textContent = "Connected";
+        status.textContent = "Taking you back to the dashboard…";
+        setTimeout(() => location.replace("/"), 900);
+      } catch (err) {
+        card.className = "card failed";
+        title.textContent = "Couldn't connect";
+        status.textContent = err.message;
+        document.getElementById("back").hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

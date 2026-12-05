@@ -1,0 +1,13 @@
+{
+  "sources": [
+    "https://www.instagram.com/example_account_1/",
+    "https://www.instagram.com/example_account_2/"
+  ],
+  "caption": "Credit: original creator",
+  "publisher": {
+    "postUrl": "",
+    "videoField": "video",
+    "captionField": "caption",
+    "extraFields": {}
+  }
+}

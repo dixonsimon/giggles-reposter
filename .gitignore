@@ -1,0 +1,36 @@
+# --- Secrets & personal data: never commit these ---
+**/data/
+**/config.json
+!**/config.example.json
+**/*cookies*.txt
+**/.local-session.json
+**/.env
+**/.env.*
+**/temp_browser_profile/
+**/debug_dump.html
+
+# --- Downloaded media ---
+**/media/*
+!**/media/.gitkeep
+
+# --- Binaries & large files (download them yourself, see README) ---
+*.exe
+*.exe.old
+*.xapk
+*.apk
+
+# --- Third-party reference clone (see README for the upstream link) ---
+gigglesapi-reference/
+
+# --- Local debug scripts ---
+giggles-bot/test_*.py
+
+# --- Python / Node / OS noise ---
+__pycache__/
+*.pyc
+*.tmp
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
