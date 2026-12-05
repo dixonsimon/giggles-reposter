@@ -10,8 +10,8 @@ Tools for reposting Instagram Reels to [Giggles](https://usegiggles.com).
 ## Quick start (dashboard)
 
 ```powershell
-git clone https://github.com/<you>/<this-repo>.git
-cd <this-repo>/giggles-bot
+git clone https://github.com/dixonsimon/giggles-reposter.git
+cd giggles-reposter/giggles-bot
 python -m pip install -r requirements.txt
 # put yt-dlp.exe in this folder (https://github.com/yt-dlp/yt-dlp/releases/latest)
 python app.py

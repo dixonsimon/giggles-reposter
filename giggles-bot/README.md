@@ -27,8 +27,8 @@ Everything runs on your own computer. The dashboard only listens on `127.0.0.1`,
 1. **Get the code**
 
    ```powershell
-   git clone https://github.com/<you>/<this-repo>.git
-   cd <this-repo>/giggles-bot
+   git clone https://github.com/dixonsimon/giggles-reposter.git
+   cd giggles-reposter/giggles-bot
    ```
 
 2. **Install the Python packages**
